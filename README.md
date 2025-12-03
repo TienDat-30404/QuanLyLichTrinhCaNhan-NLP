@@ -11,12 +11,14 @@ Dự án Xây dựng Ứng dụng Quản lý Lịch trình Cá nhân Tích hợp
 
 II. Cấu trúc Source Code
 Mã nguồn được tổ chức theo kiến trúc phân tầng (ví dụ: Model, Service, UI) để dễ dàng bảo trì và phát triển:
-**File Name**Chức năng
-**app.py**Khởi chạy giao diện web Streamlit và quản lý tương tác người dùng (UI), điều khiển các chức năng chính của ứng dụng.
-**service.py**Tầng Dịch vụ (business logic): Chứa tất cả các hàm quản lý lịch trình (CRUD, Import/Export JSON) và tích hợp các module MLP.
-**nlp_processor.py**Tầng NLP: Chứa logic xử lý văn bản tiếng Việt, trích xuất thực thể (tên sự kiện, thời gian, địa điểm) bằng cách sử dụng biểu thức chính quy (Regex) và các kỹ thuật NLP cơ bản.
-**database.py**Tầng Dữ liệu: Quản lý kết nối, tạo bảng, và thao tác với cơ sở dữ liệu SQLite.
-**requirements.txt**Danh sách tất cả các thư viện Python cần thiết cho dự án.
+
+| File Name | Chức năng |
+| :--- | :--- |
+| **app.py** | Khởi chạy giao diện web Streamlit và quản lý tương tác người dùng (UI), điều khiển các chức năng chính của ứng dụng. |
+| **service.py** | Tầng Dịch vụ (business logic): Chứa tất cả các hàm quản lý lịch trình (CRUD, Import/Export JSON) và tích hợp các module MLP. |
+| **nlp_processor.py** | Tầng NLP: Chứa logic xử lý văn bản tiếng Việt, trích xuất thực thể (tên sự kiện, thời gian, địa điểm) bằng cách sử dụng biểu thức chính quy (Regex) và các kỹ thuật NLP cơ bản. |
+| **database.py** | Tầng Dữ liệu: Quản lý kết nối, tạo bảng, và thao tác với cơ sở dữ liệu SQLite. |
+| **requirements.txt** | Danh sách tất cả các thư viện Python cần thiết cho dự án. |
 
 III. Yêu cầu và Hướng dẫn Chạy
 1. Yêu cầu Môi trườngPython: 
@@ -24,7 +26,7 @@ III. Yêu cầu và Hướng dẫn Chạy
     + Git: Đã được cài đặt.
 2. Hướng dẫn Cài đặt 
     - Clone Repository: Tải mã nguồn về máy tính
-        + git clone git@github.com:TienDat-30404/QuanLyLichTrinhCaNhan-NLP.git
+        + git clone https://github.com/TienDat-30404/QuanLyLichTrinhCaNhan-NLP.git
         + cd vn-schedule-assistant
     - Cài đặt Thư viện (Cài đặt tất cả các thư viện cần thiết) : pip install -r requirements.txt
 3. Cách Chạy Ứng dụng
