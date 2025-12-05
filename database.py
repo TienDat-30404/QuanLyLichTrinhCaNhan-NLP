@@ -200,48 +200,86 @@ class DataExporter:
         return len(events_list)
     
     def export_to_ics(self, filename='schedule.ics'):
-        events = self.database.get_events('all', limit=1000)
+        """Xuất dữ liệu ra file iCalendar (.ics)"""
+        events = self.database.get_events('all')
+        
         ics_content = [
             "BEGIN:VCALENDAR",
             "VERSION:2.0",
             "PRODID:-//Schedule Assistant//EN",
             "CALSCALE:GREGORIAN",
-            "METHOD:PUBLISH",
+            "METHOD:PUBLISH"
         ]
         
+        event_count = 0
         for event in events:
-            event_id, event_name, start_time, end_time, location, reminder_minutes, _ = event
+            event_id, event_name, start_time, end_time, location, reminder_minutes, created_at = event
             
             try:
-                start_dt = datetime.strptime(start_time, '%Y-%m-%d %H:%M:%S')
-                start_ics = start_dt.strftime('%Y%m%dT%H%M%S')
-                
-                if end_time:
-                    end_dt = datetime.strptime(end_time, '%Y-%m-%d %H:%M:%S')
+                # Chuyển đổi start_time
+                if 'T' in start_time:
+                    dt_start = datetime.strptime(start_time, '%Y-%m-%dT%H:%M:%S')
                 else:
-                    end_dt = start_dt.replace(hour=start_dt.hour + 1)
-                end_ics = end_dt.strftime('%Y%m%dT%H%M%S')
+                    dt_start = datetime.strptime(start_time, '%Y-%m-%d %H:%M:%S')
                 
+                # Chuyển đổi end_time
+                if end_time:
+                    if 'T' in end_time:
+                        dt_end = datetime.strptime(end_time, '%Y-%m-%dT%H:%M:%S')
+                    else:
+                        dt_end = datetime.strptime(end_time, '%Y-%m-%d %H:%M:%S')
+                else:
+                    # Nếu không có end_time, mặc định thêm 1 giờ
+                    from datetime import timedelta
+                    dt_end = dt_start + timedelta(hours=1)
+                
+                # Format theo chuẩn iCalendar (YYYYMMDDTHHmmSS)
+                dtstart = dt_start.strftime('%Y%m%dT%H%M%S')
+                dtend = dt_end.strftime('%Y%m%dT%H%M%S')
+                dtstamp = datetime.now().strftime('%Y%m%dT%H%M%S')
+                
+                # Tạo UID duy nhất
+                uid = f"event-{event_id}-{dtstamp}@schedule-assistant"
+                
+                # Thêm sự kiện vào ICS
                 ics_content.extend([
                     "BEGIN:VEVENT",
-                    f"UID:{event_id}@scheduleassistant.local",
-                    f"DTSTART:{start_ics}",
-                    f"DTEND:{end_ics}",
+                    f"UID:{uid}",
+                    f"DTSTAMP:{dtstamp}",
+                    f"DTSTART:{dtstart}",
+                    f"DTEND:{dtend}",
                     f"SUMMARY:{event_name}",
-                    f"LOCATION:{location}",
-                    f"DESCRIPTION:Nhắc nhở trước {reminder_minutes} phút",
+                    f"LOCATION:{location if location else ''}",
+                    f"DESCRIPTION:Sự kiện được tạo từ Schedule Assistant",
                     "STATUS:CONFIRMED",
-                    "END:VEVENT",
+                    "TRANSP:OPAQUE"
                 ])
-            except:
+                
+                # Thêm ALARM (nhắc nhở) nếu có
+                if reminder_minutes and reminder_minutes > 0:
+                    ics_content.extend([
+                        "BEGIN:VALARM",
+                        "ACTION:DISPLAY",
+                        f"DESCRIPTION:Nhắc nhở: {event_name}",
+                        f"TRIGGER:-PT{reminder_minutes}M",
+                        "END:VALARM"
+                    ])
+                
+                ics_content.append("END:VEVENT")
+                
+                event_count += 1
+                
+            except Exception as e:
+                print(f"Lỗi xử lý sự kiện ID {event_id}: {str(e)}")
                 continue
         
         ics_content.append("END:VCALENDAR")
         
+        # Ghi file
         with open(filename, 'w', encoding='utf-8') as f:
             f.write('\n'.join(ics_content))
         
-        return len([e for e in events])
+        return event_count
     
     def import_from_json(self, filename):
         if not os.path.exists(filename):
